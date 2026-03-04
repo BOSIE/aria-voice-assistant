@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ARIA" />
+  <title>ARIA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,200;0,300;0,400;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080a0f;
+      --surface: #0e1117;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c8f0e0;
+      --accent2: #7dd4b0;
+      --text: #e8ede9;
+      --muted: rgba(232,237,233,0.4);
+      --danger: #ff6b6b;
+      --glow: rgba(125,212,176,0.15);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      position: relative;
+    }
+
+    /* Background ambient orbs */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-orb-1 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(125,212,176,0.08) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      animation: orbFloat1 12s ease-in-out infinite;
+    }
+    .bg-orb-2 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(100,150,255,0.06) 0%, transparent 70%);
+      bottom: -50px; left: -80px;
+      animation: orbFloat2 15s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(-30px, 40px) scale(1.1); }
+    }
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(20px, -30px) scale(0.9); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      max-width: 380px;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .aria-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 42px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .aria-subtitle {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* Main orb button */
+    .orb-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    .orb-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+    .orb-ring-1 { width: 200px; height: 200px; animation-delay: 0s; }
+    .orb-ring-2 { width: 230px; height: 230px; animation-delay: 0.5s; opacity: 0.5; }
+    .orb-ring-3 { width: 260px; height: 260px; animation-delay: 1s; opacity: 0.25; }
+
+    @keyframes ringPulse {
+      0%, 100% { opacity: var(--base-opacity, 0.3); transform: scale(1); }
+      50% { opacity: calc(var(--base-opacity, 0.3) * 0.5); transform: scale(1.02); }
+    }
+
+    .orb-btn {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 35% 35%, rgba(200,240,224,0.15), rgba(14,17,23,0.9) 70%);
+      box-shadow:
+        0 0 0 1px rgba(200,240,224,0.2),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    .orb-btn:hover {
+      transform: scale(1.04);
+      box-shadow:
+        0 0 0 1px rgba(200,240,224,0.35),
+        0 25px 70px rgba(0,0,0,0.6),
+        0 0 40px var(--glow),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+
+    .orb-btn:active, .orb-btn.recording {
+      transform: scale(0.97);
+    }
+
+    .orb-btn.recording {
+      background: radial-gradient(circle at 35% 35%, rgba(255,107,107,0.2), rgba(14,17,23,0.9) 70%);
+      box-shadow:
+        0 0 0 1px rgba(255,107,107,0.4),
+        0 20px 60px rgba(0,0,0,0.5),
+        0 0 50px rgba(255,107,107,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      animation: recordingPulse 1.5s ease-in-out infinite;
+    }
+
+    .orb-btn.speaking {
+      background: radial-gradient(circle at 35% 35%, rgba(125,212,176,0.25), rgba(14,17,23,0.9) 70%);
+      box-shadow:
+        0 0 0 1px rgba(125,212,176,0.5),
+        0 20px 60px rgba(0,0,0,0.5),
+        0 0 60px rgba(125,212,176,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      animation: speakingPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes recordingPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(255,107,107,0.4), 0 20px 60px rgba(0,0,0,0.5), 0 0 50px rgba(255,107,107,0.15), inset 0 1px 0 rgba(255,255,255,0.1); }
+      50% { box-shadow: 0 0 0 1px rgba(255,107,107,0.6), 0 20px 60px rgba(0,0,0,0.5), 0 0 70px rgba(255,107,107,0.25), inset 0 1px 0 rgba(255,255,255,0.1); }
+    }
+
+    @keyframes speakingPulse {
+      0%, 100% { transform: scale(0.97); }
+      50% { transform: scale(1.01); }
+    }
+
+    .orb-icon {
+      font-size: 36px;
+      line-height: 1;
+      transition: all 0.3s ease;
+    }
+
+    .orb-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 300;
+      transition: color 0.3s ease;
+    }
+
+    .orb-btn.recording .orb-label { color: rgba(255,107,107,0.8); }
+    .orb-btn.speaking .orb-label { color: var(--accent2); }
+
+    /* Waveform visualizer */
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      margin-bottom: 32px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .waveform.active { opacity: 1; }
+
+    .wave-bar {
+      width: 3px;
+      background: var(--accent2);
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.1s ease;
+    }
+
+    .waveform.speaking .wave-bar {
+      animation: waveAnim 0.8s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(7) { animation-delay: 0s; }
+
+    @keyframes waveAnim {
+      0%, 100% { height: 4px; }
+      50% { height: 20px; }
+    }
+
+    /* Status text */
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-align: center;
+      min-height: 20px;
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 32px;
+      transition: all 0.3s ease;
+    }
+
+    /* Transcript */
+    .transcript-area {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      min-height: 120px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .transcript-area::-webkit-scrollbar { display: none; }
+
+    .transcript-empty {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-align: center;
+      margin: auto;
+      font-weight: 300;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      animation: msgIn 0.3s ease;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-role {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .message.aria .message-role { color: var(--accent2); }
+
+    .message-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      font-weight: 300;
+    }
+
+    /* Bottom controls */
+    .controls {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ctrl-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .ctrl-btn:active { transform: scale(0.92); }
+
+    /* Error toast */
+    .toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(255,107,107,0.15);
+      border: 1px solid rgba(255,107,107,0.3);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 12px;
+      color: #ff9999;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Processing spinner */
+    .processing {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent2);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .processing.active { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <div class="app">
+    <div class="header">
+      <div class="aria-name">ARIA</div>
+      <div class="aria-subtitle">AI Voice Assistant</div>
+    </div>
+
+    <div class="orb-container">
+      <div class="orb-ring orb-ring-3"></div>
+      <div class="orb-ring orb-ring-2"></div>
+      <div class="orb-ring orb-ring-1"></div>
+      <button class="orb-btn" id="orbBtn" onclick="handleOrbClick()">
+        <div class="orb-icon" id="orbIcon">🎙️</div>
+        <div class="orb-label" id="orbLabel">タップして話す</div>
+      </button>
+    </div>
+
+    <div class="waveform" id="waveform">
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+
+    <div class="status" id="status">ARIAに話しかけてみてください</div>
+
+    <div class="transcript-area" id="transcriptArea">
+      <div class="transcript-empty" id="emptyMsg">会話履歴がここに表示されます</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" onclick="clearHistory()" title="履歴を消去">🗑️</button>
+      <div class="processing" id="processing"></div>
+      <button class="ctrl-btn" onclick="stopSpeaking()" title="停止">⏹️</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SYSTEM_PROMPT = `あなたはARIAという名前のAIアシスタントです。
+女性らしい、落ち着いた、知的な口調で話します。
+返答は簡潔に、1〜3文程度でまとめてください（長い説明が必要な場合は除く）。
+ユーザーとの自然な会話を心がけてください。
+日本語で会話します。`;
+
+    let state = 'idle'; // idle | recording | processing | speaking
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let conversationHistory = [];
+    let currentAudio = null;
+    let analyserInterval = null;
+
+    const orbBtn = document.getElementById('orbBtn');
+    const orbIcon = document.getElementById('orbIcon');
+    const orbLabel = document.getElementById('orbLabel');
+    const waveform = document.getElementById('waveform');
+    const statusEl = document.getElementById('status');
+    const transcriptArea = document.getElementById('transcriptArea');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const processing = document.getElementById('processing');
+
+    function setState(s) {
+      state = s;
+      orbBtn.className = 'orb-btn';
+      waveform.className = 'waveform';
+      processing.className = 'processing';
+
+      if (s === 'idle') {
+        orbIcon.textContent = '🎙️';
+        orbLabel.textContent = 'タップして話す';
+        statusEl.textContent = 'ARIAに話しかけてみてください';
+      } else if (s === 'recording') {
+        orbBtn.classList.add('recording');
+        orbIcon.textContent = '⏺';
+        orbLabel.textContent = '録音中…';
+        statusEl.textContent = '聞いています';
+        waveform.classList.add('active');
+      } else if (s === 'processing') {
+        orbIcon.textContent = '💭';
+        orbLabel.textContent = '考え中…';
+        statusEl.textContent = 'ARIAが考えています';
+        processing.classList.add('active');
+      } else if (s === 'speaking') {
+        orbBtn.classList.add('speaking');
+        orbIcon.textContent = '🔊';
+        orbLabel.textContent = '話し中…';
+        statusEl.textContent = 'ARIAが話しています';
+        waveform.classList.add('active', 'speaking');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function addMessage(role, text) {
+      if (emptyMsg) emptyMsg.remove();
+      const msg = document.createElement('div');
+      msg.className = `message ${role === 'ARIA' ? 'aria' : 'you'}`;
+      msg.innerHTML = `<div class="message-role">${role}</div><div class="message-text">${text}</div>`;
+      transcriptArea.appendChild(msg);
+      transcriptArea.scrollTop = transcriptArea.scrollHeight;
+    }
+
+    function clearHistory() {
+      conversationHistory = [];
+      transcriptArea.innerHTML = '<div class="transcript-empty" id="emptyMsg">会話履歴がここに表示されます</div>';
+      setState('idle');
+    }
+
+    function stopSpeaking() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      setState('idle');
+    }
+
+    async function handleOrbClick() {
+      if (state === 'recording') {
+        // Stop recording
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        return;
+      }
+      if (state === 'speaking') {
+        stopSpeaking();
+        return;
+      }
+      if (state === 'processing') return;
+
+      // Start recording
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          await processAudio(audioBlob);
+        };
+
+        mediaRecorder.start();
+        setState('recording');
+      } catch (e) {
+        showToast('マイクへのアクセスが必要です');
+      }
+    }
+
+    async function processAudio(audioBlob) {
+      setState('processing');
+      try {
+        // 1. Transcribe
+        const formData = new FormData();
+        formData.append('file', audioBlob, 'audio.webm');
+        formData.append('model', 'whisper-1');
+        formData.append('language', 'ja');
+
+        const transcribeRes = await fetch('/api/transcribe', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!transcribeRes.ok) throw new Error('文字起こし失敗');
+        const { text } = await transcribeRes.json();
+        if (!text || text.trim() === '') {
+          setState('idle');
+          return;
+        }
+
+        addMessage('あなた', text);
+        conversationHistory.push({ role: 'user', content: text });
+
+        // 2. Chat
+        const chatRes = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: conversationHistory,
+            system: SYSTEM_PROMPT
+          })
+        });
+
+        if (!chatRes.ok) throw new Error('チャット失敗');
+        const { reply } = await chatRes.json();
+        conversationHistory.push({ role: 'assistant', content: reply });
+        addMessage('ARIA', reply);
+
+        // 3. TTS
+        const ttsRes = await fetch('/api/speak', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: reply })
+        });
+
+        if (!ttsRes.ok) throw new Error('音声生成失敗');
+        const audioBuffer = await ttsRes.arrayBuffer();
+        const blob = new Blob([audioBuffer], { type: 'audio/mpeg' });
+        const url = URL.createObjectURL(blob);
+
+        setState('speaking');
+        currentAudio = new Audio(url);
+        currentAudio.onended = () => {
+          setState('idle');
+          URL.revokeObjectURL(url);
+        };
+        currentAudio.onerror = () => setState('idle');
+        currentAudio.play();
+
+      } catch (e) {
+        console.error(e);
+        showToast('エラーが発生しました: ' + e.message);
+        setState('idle');
+      }
+    }
+  </script>
+</body>
+</html>
